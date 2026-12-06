@@ -1,0 +1,31 @@
+[package]
+name = "tausvpn_accounts"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "matched-path"] }
+# Same ed25519-dalek and base64 as taus_library (digest 0.10, rand_core 0.6), for the key type and key files.
+base64 = "0.22"
+ed25519-dalek = { version = "2", default-features = false, features = ["rand_core"] }
+hmac = "0.12"
+rand = { version = "0.8", default-features = false, features = ["getrandom"] }
+# Stripe's REST API, as in the client: rustls with the ring provider that sqlx already pulls in.
+# `form` is for the Checkout Session request.
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "form", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde_json = "1"
+sha2 = "0.10"
+# `macros` is only for `migrate!`, which embeds the SQL files and needs no database at build time.
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls", "migrate", "macros"] }
+taus_library = { path = "../tausvp_library/taus_library", default-features = false, features = ["ticket-sign", "exits-sign"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[target.'cfg(unix)'.dependencies]
+# geteuid, to check who owns the secret files.
+libc = "0.2"
+
+[dev-dependencies]
+tower = { version = "0.5", default-features = false, features = ["util"] }
